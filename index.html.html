@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Проверь себя</title>
+<meta name="claude:search" content="Набор мини-тестов на русском языке: реакция, различение оттенков, высокие частоты на слух, память на цифры и меткость. Вкладки переключают тесты, результаты видны сразу.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eeeaff;--ink:#1c1248;--card:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#160f3a;--ink:#f3f0ff;--card:#241a57}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#160f3a;--ink:#f3f0ff;--card:#241a57}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif}
+main{max-width:720px;min-height:100%;margin:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+h1{font:800 clamp(1.6rem,7vw,2.6rem)/1.15 Unbounded,system-ui,sans-serif;margin:0}
+p{margin:0}
+#pad{flex:1;min-height:300px;border:0;border-radius:22px;background:var(--card);color:var(--ink);font:800 clamp(1.5rem,7vw,2.6rem) Unbounded,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;user-select:none}
+#pad.wait{background:#b3261e;color:#fff}
+#pad.go{background:#3ddc6d;color:#08240f}
+#pad:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button,.b{font:600 1rem Rubik,system-ui,sans-serif;border:2px solid var(--ink);border-radius:99px;background:transparent;color:var(--ink);padding:7px 14px;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+section{flex:1;display:flex;flex-direction:column;gap:12px}
+[hidden]{display:none!important}
+.grid{display:grid;gap:6px;width:100%;max-width:420px;margin:auto}
+.grid button{aspect-ratio:1;border:0;border-radius:10px;cursor:pointer}
+.big{font:800 2.4rem Unbounded,system-ui,sans-serif;text-align:center;min-height:1.5em;overflow-wrap:anywhere}
+input{font:inherit;font-size:1.4rem;padding:8px;width:100%}
+#area{position:relative;height:340px;background:var(--card);border-radius:22px}
+#dot{position:absolute;width:48px;height:48px;border-radius:50%;border:0;background:#e0367c;touch-action:manipulation}
+</style>
+</head>
+<body>
+<main>
+<h1>Проверь себя</h1>
+<nav id="nav"></nav>
+<section data-n="Реакция"><p>Жмите, когда поле станет зелёным. Всего 5 попыток.</p><button id="pad">Начать</button><p id="info" aria-live="polite">Попытка 1 из 5</p></section>
+<section data-n="Зрение" hidden><p>Найдите квадрат, который отличается оттенком.</p><p id="vs" aria-live="polite"></p><div class="grid" id="vg"></div></section>
+<section data-n="Слух" hidden><p>Сделайте громкость небольшой. Нажимайте на частоты и отмечайте, какую самую высокую слышите. Результат зависит от наушников и динамиков, это не медицинская проверка.</p><div id="hz" style="display:flex;flex-wrap:wrap;gap:8px"></div></section>
+<section data-n="Память" hidden><p>Запомните число и введите его. С каждым уровнем оно длиннее.</p><div class="big" id="num"></div><input id="ans" inputmode="numeric" autocomplete="off" aria-label="Ваш ответ" hidden><button class="b" id="mb">Начать</button><p id="ms" aria-live="polite"></p></section>
+<section data-n="Меткость" hidden><p>Попадите по 15 кружкам как можно быстрее. Нажмите на кружок, чтобы начать.</p><div id="area"><button id="dot" aria-label="Цель" style="left:40%;top:40%"></button></div><p id="as" aria-live="polite"></p></section>
+<section data-n="Счёт" hidden><p>Решите 10 примеров как можно быстрее.</p><div class="big" id="q"></div><div id="qa" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div><p id="qs" aria-live="polite"></p></section>
+<section data-n="Цвет" hidden><p>Выберите цвет букв, а не то, что написано.</p><div class="big" id="w"></div><div id="wa" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div><p id="ws" aria-live="polite"></p></section>
+<section data-n="Время" hidden><p>Нажмите «Старт», а потом «Стоп» ровно через 10 секунд. Считайте про себя.</p><button class="b" id="tb">Старт</button><p class="big" id="ts" aria-live="polite"></p></section>
+<section data-n="Клики" hidden><p>Нажимайте на кнопку как можно быстрее 5 секунд.</p><button class="b" id="cb" style="height:200px;border-radius:22px;touch-action:manipulation">Клик!</button><p class="big" id="cs" aria-live="polite"></p></section>
+<section data-n="Печать" hidden><p>Перепечатайте фразу без ошибок:</p><p><b id="ph">быстрый кот прыгнул через высокий забор и убежал в сад</b></p><input id="ty" autocomplete="off" autocapitalize="off" aria-label="Поле для печати"><p id="tr" aria-live="polite"></p></section>
+</main>
+<script>
+const pad=document.getElementById('pad'),info=document.getElementById('info');
+let state='idle',timer,start,times=[];
+function press(){
+if(state==='idle'){
+if(times.length===5){times=[];info.textContent="Попытка 1 из 5"}
+state='wait';pad.className='wait';pad.textContent="Ждите…";
+timer=setTimeout(()=>{state='go';pad.className='go';pad.textContent="Жми!";start=performance.now()},1500+Math.random()*3000);
+}else if(state==='wait'){
+clearTimeout(timer);state='idle';pad.className='';pad.textContent="Рано! Ещё раз";
+}else{
+times.push(Math.round(performance.now()-start));state='idle';pad.className='';
+const last=times[times.length-1];
+if(times.length<5){pad.textContent=last+" мс. Дальше";info.textContent="Попытка "+(times.length+1)+" из 5"}
+else{
+const avg=Math.round(times.reduce((a,b)=>a+b)/5);
+const rank=avg<230?"Молниеносно":avg<300?"Отличная реакция":avg<400?"Хорошо":"Можно быстрее";
+pad.textContent="Заново";
+info.textContent=rank+". Среднее: "+avg+" мс, лучшее: "+Math.min(...times)+" мс.";}
+}}
+pad.addEventListener('pointerdown',e=>{if(e.button===0)press()});
+pad.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)press()}});
+
+const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
+const secs=[...document.querySelectorAll('section')];
+secs.forEach((x,i)=>{const t=document.createElement('button');t.textContent=x.dataset.n;t.setAttribute('aria-pressed',!i);t.onclick=()=>{secs.forEach(y=>y.hidden=y!==x);[...$('nav').children].forEach(c=>c.setAttribute('aria-pressed',c===t));if(i){clearTimeout(timer);state='idle';pad.className='';pad.textContent="Начать"}};$('nav').append(t)});
+let lvl=1;
+function vision(){const n=Math.min(2+Math.floor(lvl/3),7),h=rnd(360),odd=rnd(n*n),d=Math.max(30-lvl*2,3);$('vg').style.gridTemplateColumns=`repeat(${n},1fr)`;$('vg').innerHTML='';
+for(let i=0;i<n*n;i++){const c=document.createElement('button');c.setAttribute('aria-label','Квадрат '+(i+1));c.style.background=`hsl(${h} 65% ${i===odd?50+d:50}%)`;c.onclick=()=>{if(i===odd){lvl++;$('vs').textContent="Уровень "+lvl}else{$('vs').textContent="Мимо. Вы дошли до уровня "+lvl+". Начинаем заново.";lvl=1}vision()};$('vg').append(c)}}
+vision();
+let ac;
+[8000,10000,12000,14000,15000,16000,17000,18000].forEach(f=>{const t=document.createElement('button');t.className='b';t.textContent=f/1000+" кГц";t.onclick=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.08,n+.05);g.gain.linearRampToValueAtTime(0,n+1);o.connect(g).connect(ac.destination);o.start();o.stop(n+1)};$('hz').append(t)});
+let code='',len=3;
+$('mb').onclick=()=>{const a=$('ans');if(a.hidden){code=Array.from({length:len},()=>rnd(10)).join('');$('num').textContent=code;$('mb').hidden=true;$('ms').textContent="";setTimeout(()=>{$('num').textContent="?";a.hidden=false;a.value='';a.focus();$('mb').hidden=false;$('mb').textContent="Проверить"},800+len*350)}
+else{if(a.value.trim()===code){$('ms').textContent="Верно!";len++}else{$('ms').textContent="Было "+code+". Ваш результат: "+(len-1)+" цифр.";len=3}a.hidden=true;$('mb').textContent="Дальше"}};
+$('ans').onkeydown=e=>{if(e.key==='Enter')$('mb').click()};
+let hits=0,t0;
+$('dot').onpointerdown=()=>{if(!hits){t0=performance.now();$('as').textContent=""}hits++;const d=$('dot');if(hits>15){$('as').textContent="15 целей за "+((performance.now()-t0)/1000).toFixed(1)+" с";hits=0;d.style.left=d.style.top="40%";return}d.style.left=rnd(85)+"%";d.style.top=rnd(83)+"%"};
+function btn(box,text,fn){const t=document.createElement('button');t.className='b';t.textContent=text;t.onclick=fn;$(box).append(t)}
+let qn=0,ok=0,qt;
+function quiz(){const x=2+rnd(18),y=2+rnd(18),r=x+y;$('q').textContent=x+" + "+y;$('qa').innerHTML='';const s=rnd(3);[0,1,2].forEach(i=>{const v=r+i-s;btn('qa',v,()=>{if(!qn)qt=performance.now();qn++;if(v===r)ok++;if(qn===10){$('qs').textContent="Верно "+ok+" из 10, время после первого ответа: "+((performance.now()-qt)/1000).toFixed(1)+" с";qn=ok=0}else $('qs').textContent="Пример "+(qn+1)+" из 10";quiz()})})}
+quiz();
+const cols=[["Красный","#e53935"],["Синий","#1e6fe0"],["Зелёный","#1f9d4a"],["Оранжевый","#ef7d00"]];
+let ink=0,streak=0;
+function word(){ink=rnd(4);$('w').textContent=cols[(ink+1+rnd(3))%4][0];$('w').style.color=cols[ink][1]}
+cols.forEach((c,i)=>btn('wa',c[0],()=>{streak=i===ink?streak+1:0;$('ws').textContent=i===ink?"Верно подряд: "+streak:"Ошибка, серия начата заново";word()}));
+word();
+let ss=0;
+$('tb').onclick=()=>{if(!ss){ss=performance.now();$('tb').textContent="Стоп";$('ts').textContent="…"}else{$('ts').textContent=((performance.now()-ss)/1000).toFixed(2)+" с";ss=0;$('tb').textContent="Старт"}};
+let cl=0,cr=false,cw=false;
+$('cb').onclick=()=>{if(cw)return;if(!cr){cr=true;cl=0;setTimeout(()=>{cr=false;cw=true;$('cs').textContent=cl+" кликов, "+(cl/5).toFixed(1)+" в секунду";setTimeout(()=>cw=false,1500)},5000)}cl++;$('cs').textContent=cl};
+let ts0=0;
+$('ty').oninput=()=>{const v=$('ty').value,p=$('ph').textContent;if(!v){ts0=0;$('tr').textContent="";return}if(!ts0)ts0=performance.now();if(v===p){const m=(performance.now()-ts0)/60000;$('tr').textContent=Math.round(p.length/m)+" знаков в минуту. Сотрите текст, чтобы повторить.";ts0=0}else $('tr').textContent=p.startsWith(v)?"Всё верно, продолжайте":"Есть ошибка"};
+</script>
+</body>
+</html>
